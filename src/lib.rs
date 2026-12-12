@@ -32,36 +32,28 @@ impl CPU{
             mem: vec![0; memsize],
         }
     }
-    fn inc(&mut self, r: &Register){
+    fn ret_reg(&mut self, r: &Register) -> &mut usize{
         match r{
-            Register::Pc => self.pc += 1,
-            Register::Ac => self.ac += 1,
-            Register::Ar => self.ar += 1,
-            Register::Ir => self.ir += 1,
-            Register::Dr => self.dr += 1,
+            Register::Pc => &mut self.pc,
+            Register::Ac => &mut self.ac,
+            Register::Ar => &mut self.ar,
+            Register::Ir => &mut self.ir,
+            Register::Dr => &mut self.dr,
         }
+    }
+    fn inc(&mut self, r: &Register){
+        *self.ret_reg(r) += 1;
     }
     fn mov(&mut self, r1: &Argument, r2: &Argument){
         let val;
         match r2{
             &Argument::Reg(regis) => {
-                match regis{
-                    Register::Ar => val = self.ar,
-                    Register::Pc => val = self.pc,
-                    Register::Ac => val = self.ac,
-                    Register::Ir => val = self.ir,
-                    Register::Dr => val = self.dr,
-                }
+                val = *self.ret_reg(regis);
             },
             Argument::Immediate(valu) => val = *valu,
             &Argument::Indirect(&Argument::Reg(regis)) => {
-                match regis{
-                    Register::Ar => val = self.mem[self.ar],
-                    Register::Pc => val = self.mem[self.pc],
-                    Register::Ac => val = self.mem[self.ac],
-                    Register::Ir => val = self.mem[self.ir],
-                    Register::Dr => val = self.mem[self.dr],
-                }
+                let idx: usize = *self.ret_reg(regis);
+                val = self.mem[idx];
             }
             &Argument::Indirect(Argument::Immediate(valu)) => val = self.mem[*valu],
             &Argument::Indirect(&Argument::Indirect(arg)) =>{
@@ -71,23 +63,12 @@ impl CPU{
         }
         match r1{
             &Argument::Reg(regis) => {
-                match regis{
-                    Register::Pc => self.pc = val,
-                    Register::Ac => self.ac = val,
-                    Register::Ar => self.ar = val,
-                    Register::Ir => self.ir = val,
-                    Register::Dr => self.dr = val,
-                }
+                *self.ret_reg(regis) = val;
             }
             Argument::Immediate(_) => panic!(),
             &Argument::Indirect(&Argument::Reg(regis)) => {
-                match regis{
-                    Register::Ar => self.mem[self.ar] = val,
-                    Register::Pc => self.mem[self.pc] = val,
-                    Register::Ac => self.mem[self.ac] = val,
-                    Register::Ir => self.mem[self.ir] = val,
-                    Register::Dr => self.mem[self.dr] = val,
-                }
+                let idx = *self.ret_reg(regis);
+                self.mem[idx] = val;
             }
             &Argument::Indirect(Argument::Immediate(valu)) => self.mem[*valu] = val,
             &Argument::Indirect(&Argument::Indirect(arg)) =>{
@@ -100,23 +81,12 @@ impl CPU{
         let val;
         match r2{
             &Argument::Reg(regis) => {
-                match regis{
-                    Register::Ar => val = self.ar,
-                    Register::Pc => val = self.pc,
-                    Register::Ac => val = self.ac,
-                    Register::Ir => val = self.ir,
-                    Register::Dr => val = self.dr,
-                }
+                val = *self.ret_reg(regis);
             },
             Argument::Immediate(valu) => val = *valu,
             &Argument::Indirect(&Argument::Reg(regis)) => {
-                match regis{
-                    Register::Ar => val = self.mem[self.ar],
-                    Register::Pc => val = self.mem[self.pc],
-                    Register::Ac => val = self.mem[self.ac],
-                    Register::Ir => val = self.mem[self.ir],
-                    Register::Dr => val = self.mem[self.dr],
-                }
+                let idx = *self.ret_reg(regis);
+                val = self.mem[idx];
             }
             &Argument::Indirect(Argument::Immediate(valu)) => val = self.mem[*valu],
             &Argument::Indirect(&Argument::Indirect(arg)) =>{
@@ -126,23 +96,13 @@ impl CPU{
         }
         match r1{
             &Argument::Reg(regis) => {
-                match regis{
-                    Register::Pc => self.pc += val,
-                    Register::Ac => self.ac += val,
-                    Register::Ar => self.ar += val,
-                    Register::Ir => self.ir += val,
-                    Register::Dr => self.dr += val,
-                }
+                let idx = *self.ret_reg(regis);
+                self.mem[idx] += val;
             }
             Argument::Immediate(_) => panic!(),
             &Argument::Indirect(&Argument::Reg(regis)) => {
-                match regis{
-                    Register::Ar => self.mem[self.ar] += val,
-                    Register::Pc => self.mem[self.pc] += val,
-                    Register::Ac => self.mem[self.ac] += val,
-                    Register::Ir => self.mem[self.ir] += val,
-                    Register::Dr => self.mem[self.dr] += val,
-                }
+                let idx = *self.ret_reg(regis);
+                self.mem[idx] += val;
             }
             &Argument::Indirect(Argument::Immediate(valu)) => self.mem[*valu] += val,
             &Argument::Indirect(&Argument::Indirect(arg)) =>{
@@ -155,23 +115,12 @@ impl CPU{
         let val1;
         match r2{
             Argument::Reg(regis) => {
-                match regis{
-                    Register::Ar => val1 = self.ar,
-                    Register::Pc => val1 = self.pc,
-                    Register::Ac => val1 = self.ac,
-                    Register::Ir => val1 = self.ir,
-                    Register::Dr => val1 = self.dr,
-                }
+                val1 = *self.ret_reg(regis)
             },
             Argument::Immediate(valu) => val1 = *valu,
             &Argument::Indirect(&Argument::Reg(regis)) => {
-                match regis{
-                    Register::Ar => val1 = self.mem[self.ar],
-                    Register::Pc => val1 = self.mem[self.pc],
-                    Register::Ac => val1 = self.mem[self.ac],
-                    Register::Ir => val1 = self.mem[self.ir],
-                    Register::Dr => val1 = self.mem[self.dr],
-                }
+                let idx = *self.ret_reg(regis);
+                val1 = self.mem[idx];
             }
             &Argument::Indirect(Argument::Immediate(valu)) => val1 = self.mem[*valu],
             &Argument::Indirect(&Argument::Indirect(arg)) =>{
@@ -180,13 +129,7 @@ impl CPU{
             }
         }
         let val2;
-        match r1{
-            Register::Pc => val2 = self.pc,
-            Register::Ac => val2 = self.ac,
-            Register::Ar => val2 = self.ar,
-            Register::Ir => val2 = self.ir,
-            Register::Dr => val2 = self.dr,
-        }
+        val2 = *self.ret_reg(r1);
         if val2 == val1{
             self.zf = true;
         } else{
